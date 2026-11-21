@@ -1,0 +1,50 @@
+name: Regression
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: C unit tests with AddressSanitizer + UBSan
+        run: make test-c SANITIZE="-fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Python regression + traceability matrix
+        run: make report
+      - name: Field log report (simulated traffic through the C library)
+        run: |
+          python tools/log_analyzer.py --simulate 300 build/field-log.csv
+          python tools/log_analyzer.py build/field-log.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-results-linux
+          path: |
+            build/results.xml
+            docs/TRACEABILITY.md
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: Build DLL and C tests with MinGW gcc
+        run: |
+          mkdir -p build
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -shared -o build/repeater.dll src/repeater.c
+          gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc -o build/test_repeater.exe tests/test_repeater.c src/repeater.c
+          ./build/test_repeater.exe
+      - name: Python regression
+        run: python -m pytest -q
