@@ -7,6 +7,9 @@
 
 A test-automation project for the **channel-access logic of a two-slot digital radio repeater** (DMR-style TDMA). The logic is written in **C**, and it's verified by a **Python regression suite** in which every test is linked to a written requirement. A **traceability matrix** is generated automatically, and **CI runs on Linux and Windows**.
 
+![Terminal output: regression run and field log analysis](docs/img/demo.webp)
+<sub>Real output: the regression script (C unit tests under ASan/UBSan, pytest suite, traceability matrix) and the log analyzer on a 300-event simulated field log.</sub>
+
 It follows the workflow of a product test team: **requirements → test scenarios → manual and automated tests → results analysis → defect reporting → productivity tools**.
 
 ## What the repeater does
