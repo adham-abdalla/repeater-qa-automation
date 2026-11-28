@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>repeater-qa-automation · Adham Abdalla</title>
+<meta name="description" content="Radio-repeater channel access logic in C with a Python regression suite, requirement traceability, log analyzer and Linux + Windows CI.">
+<style>
+:root{--fg:#1f2328;--mu:#59636e;--bd:#d1d9e0;--bg:#fff;--sub:#f6f8fa;--ac:#0969da}*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--fg);background:var(--sub)}header{background:#0d1117;color:#f0f6fc;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:#f0f6fc;text-decoration:none}header .who{font-size:15px;opacity:.85}header .who b{opacity:1}header .btn{border:1px solid #3d444d;border-radius:6px;padding:6px 14px;font-size:14px;background:#212830}header .btn:hover{background:#2a313c}main{max-width:980px;margin:28px auto;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:32px 40px}h1,h2,h3{line-height:1.25;margin:1.4em 0 .6em}h1{margin-top:0;font-size:2em;border-bottom:1px solid var(--bd);padding-bottom:.3em}h2{font-size:1.5em;border-bottom:1px solid var(--bd);padding-bottom:.3em}a{color:var(--ac)}img{max-width:100%}p img{vertical-align:middle}code{font:85% ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(175,184,193,.2);padding:.2em .4em;border-radius:6px}pre{background:var(--sub);border:1px solid var(--bd);border-radius:6px;padding:14px;overflow:auto;line-height:1.45}pre code{background:none;padding:0;font-size:85%}table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0}th,td{border:1px solid var(--bd);padding:6px 13px}th{background:var(--sub)}tr:nth-child(2n) td{background:#fbfcfd}blockquote{margin:0;padding:0 1em;color:var(--mu);border-left:.25em solid var(--bd)}sub{color:var(--mu);font-size:13px}.markdown-heading{position:relative}a.anchor{display:none}footer{text-align:center;color:var(--mu);font-size:14px;padding:0 16px 40px}footer a{color:var(--mu)}@media(max-width:700px){main{padding:20px;margin:12px;border-radius:8px}}
+</style></head><body>
+<header><a class="who" href="https://github.com/adham-abdalla"><b>Adham Abdalla</b> / repeater-qa-automation</a><a class="btn" href="https://github.com/adham-abdalla/repeater-qa-automation">View source on GitHub</a></header>
+<main>
+<h1 dir="auto">Repeater QA Automation</h1>
+<p dir="auto"><a href="https://github.com/adham-abdalla/repeater-qa-automation/actions/workflows/ci.yml"><img src="https://github.com/adham-abdalla/repeater-qa-automation/actions/workflows/ci.yml/badge.svg" alt="Regression" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/2ded7a7aaddea8556fa0f46d2759b1028e09f93b53b28a9238d2617dbb3fc80d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f432d4331312d353535"><img src="https://camo.githubusercontent.com/2ded7a7aaddea8556fa0f46d2759b1028e09f93b53b28a9238d2617dbb3fc80d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f432d4331312d353535" alt="C11" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/daf990e3ffeeaccd359e03f9c571fc4247ba916cd1d6282de2f46740707f4a0a/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f74657374732d7079746573742d306139656463"><img src="https://camo.githubusercontent.com/daf990e3ffeeaccd359e03f9c571fc4247ba916cd1d6282de2f46740707f4a0a/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f74657374732d7079746573742d306139656463" alt="Python + pytest" style="max-width: 100%;"></a><br>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b4f8e7cdcb212680c2ee2b4a4927d282328f8bbabd8a92a74814e1e8b4b9e2ae/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f43492d4c696e757825323025374325323057696e646f77732d326561343466"><img src="https://camo.githubusercontent.com/b4f8e7cdcb212680c2ee2b4a4927d282328f8bbabd8a92a74814e1e8b4b9e2ae/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f43492d4c696e757825323025374325323057696e646f77732d326561343466" alt="Linux + Windows" style="max-width: 100%;"></a></p>
+<p dir="auto">A test-automation project for the <strong>channel-access logic of a two-slot digital radio repeater</strong> (DMR-style TDMA). The logic is written in <strong>C</strong>, and it's verified by a <strong>Python regression suite</strong> in which every test is linked to a written requirement. A <strong>traceability matrix</strong> is generated automatically, and <strong>CI runs on Linux and Windows</strong>.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="img/demo.webp"><img src="img/demo.webp" alt="Terminal output: regression run and field log analysis" style="max-width: 100%;"></a><br>
+<sub>Real output: the regression script (C unit tests under ASan/UBSan, pytest suite, traceability matrix) and the log analyzer on a 300-event simulated field log.</sub></p>
+<p dir="auto">It follows the workflow of a product test team: <strong>requirements → test scenarios → manual and automated tests → results analysis → defect reporting → productivity tools</strong>.</p>
+<h2 dir="auto">What the repeater does</h2>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="71ed8cb0-8a9b-479a-bd6c-3cc82294c449" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;stateDiagram-v2\n    [*] --&gt; IDLE\n    IDLE --&gt; ACTIVE: burst granted\n    ACTIVE --&gt; ACTIVE: same radio keeps talking\n    ACTIVE --&gt; HANG: no burst for &gt;360 ms\n    ACTIVE --&gt; HANG: time-out timer (60 s)\n    ACTIVE --&gt; ACTIVE: emergency preempts\n    HANG --&gt; ACTIVE: same talkgroup replies, or emergency\n    HANG --&gt; IDLE: hang time (3 s) expires\n&quot;}" data-plain="stateDiagram-v2
+    [*] --&gt; IDLE
+    IDLE --&gt; ACTIVE: burst granted
+    ACTIVE --&gt; ACTIVE: same radio keeps talking
+    ACTIVE --&gt; HANG: no burst for &gt;360 ms
+    ACTIVE --&gt; HANG: time-out timer (60 s)
+    ACTIVE --&gt; ACTIVE: emergency preempts
+    HANG --&gt; ACTIVE: same talkgroup replies, or emergency
+    HANG --&gt; IDLE: hang time (3 s) expires
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code" class="notranslate">stateDiagram-v2
+    [*] --&gt; IDLE
+    IDLE --&gt; ACTIVE: burst granted
+    ACTIVE --&gt; ACTIVE: same radio keeps talking
+    ACTIVE --&gt; HANG: no burst for &gt;360 ms
+    ACTIVE --&gt; HANG: time-out timer (60 s)
+    ACTIVE --&gt; ACTIVE: emergency preempts
+    HANG --&gt; ACTIVE: same talkgroup replies, or emergency
+    HANG --&gt; IDLE: hang time (3 s) expires
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<p dir="auto">Rules (full list in <a href="https://github.com/adham-abdalla/repeater-qa-automation/blob/main/docs/REQUIREMENTS.md">docs/REQUIREMENTS.md</a>): reject invalid bursts and the wrong color code; one talker per slot; a talkgroup allow-list per slot; hang time for replies; call end after 6 missed bursts; a time-out timer for stuck microphones; emergency preemption; and a fixed-size event log (ring buffer) with statistics.</p>
+<h2 dir="auto">What's in the box</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Part</th>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C module</strong></td>
+<td><code class="notranslate">src/repeater.c/.h</code></td>
+<td>Channel access state machine, statistics, O(1) ring-buffer event log; exported as a shared library (<code class="notranslate">.so</code> / <code class="notranslate">.dll</code>)</td>
+</tr>
+<tr>
+<td><strong>C unit tests</strong></td>
+<td><code class="notranslate">tests/test_repeater.c</code></td>
+<td>Run with <strong>AddressSanitizer + UndefinedBehaviorSanitizer</strong> in CI</td>
+</tr>
+<tr>
+<td><strong>Python binding</strong></td>
+<td><code class="notranslate">pyrepeater.py</code></td>
+<td>ctypes wrapper so tests can drive the C library</td>
+</tr>
+<tr>
+<td><strong>Regression suite</strong></td>
+<td><code class="notranslate">tests/test_channel_access.py</code></td>
+<td>19 tests (incl. parameterized boundary cases), each tagged <code class="notranslate">@pytest.mark.req("REQ-xx")</code></td>
+</tr>
+<tr>
+<td><strong>Data-driven scenarios</strong></td>
+<td><code class="notranslate">tests/scenarios/*.csv</code></td>
+<td>Real-looking traffic replayed burst by burst; add a CSV to add coverage</td>
+</tr>
+<tr>
+<td><strong>Traceability</strong></td>
+<td><code class="notranslate">tools/traceability.py</code> → <a href="https://github.com/adham-abdalla/repeater-qa-automation/blob/main/docs/TRACEABILITY.md">docs/TRACEABILITY.md</a></td>
+<td>Requirement → tests → pass/fail, flags uncovered requirements</td>
+</tr>
+<tr>
+<td><strong>Productivity tool</strong></td>
+<td><code class="notranslate">tools/log_analyzer.py</code></td>
+<td>Turns a raw repeater event log into a health report with action items (stuck mic, misprogrammed radio, overloaded slot)</td>
+</tr>
+<tr>
+<td><strong>Launchers</strong></td>
+<td><code class="notranslate">tools/run_regression.sh</code>, <code class="notranslate">tools/run_regression.vbs</code></td>
+<td>One-command regression on Linux/macOS (Bash) and Windows (<strong>VBScript</strong>)</td>
+</tr>
+<tr>
+<td><strong>Docs</strong></td>
+<td><a href="https://github.com/adham-abdalla/repeater-qa-automation/blob/main/docs/TEST_STRATEGY.md">docs/TEST_STRATEGY.md</a></td>
+<td>Approach, test design techniques, entry/exit criteria, defect log</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2 dir="auto">Results</h2>
+<p dir="auto"><strong>20/20 tests passing · 10/10 requirements covered · no sanitizer errors · Linux and Windows</strong></p>
+<p dir="auto">Example log analyzer output:</p>
+<pre class="notranslate"><code class="notranslate">Events: 300 over 122 s · granted 95 (32%) · denied 197 (66%) · preemptions 8
+Action items:
+  - Color code denials above 1% (7): check for a misprogrammed radio or interference.
+  - Radio 1003 was blocked as busy 50 times: consider moving its talkgroup to the quieter slot.
+</code></pre>
+<p dir="auto">A real defect story is in the defect log: the first version of a time-out test expected a radio to be allowed back after a pause of exactly 360 ms. The code was right (360 ms is still the same transmission), so the test was fixed and turned into a two-sided boundary test.</p>
+<h2 dir="auto">Run it</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">pip install pytest
+make <span class="pl-c1">test</span>                    <span class="pl-c"><span class="pl-c">#</span> C unit tests + Python regression</span>
+make report                  <span class="pl-c"><span class="pl-c">#</span> + regenerate docs/TRACEABILITY.md</span>
+python tools/log_analyzer.py --simulate 300 build/field-log.csv   <span class="pl-c"><span class="pl-c">#</span> sample traffic</span>
+python tools/log_analyzer.py build/field-log.csv</pre></div>
+<p dir="auto">Windows: <code class="notranslate">cscript //nologo tools\run_regression.vbs</code> (needs MinGW gcc and Python).</p>
+<h2 dir="auto">Data structures and complexity</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Operation</th>
+<th>Structure</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process a burst</td>
+<td>Fixed array of 2 slot records</td>
+<td>O(1) (plus O(k) talkgroup allow-list scan, k ≤ 16)</td>
+</tr>
+<tr>
+<td>Log an event</td>
+<td>Ring buffer, 64 entries</td>
+<td>O(1), no memory allocation</td>
+</tr>
+<tr>
+<td>Read log in order</td>
+<td>Ring buffer index math <code class="notranslate">(head − count + i) mod 64</code></td>
+<td>O(1) per entry</td>
+</tr>
+<tr>
+<td>Statistics</td>
+<td>Counter array indexed by result</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">No dynamic memory is used anywhere in the C module, which suits embedded firmware.</p>
+<h2 dir="auto">Skills demonstrated</h2>
+<p dir="auto">Test strategy and test design (equivalence partitioning, boundary values, state transitions) · automated regression scripting · requirements traceability · C (C11, sanitizers, shared libraries) · Python (pytest, ctypes) · Bash and VBScript · Linux and Windows CI · data structures and complexity analysis · defect reporting</p>
+<hr>
+<p dir="auto">Built by <strong>Adham Abdalla</strong> · <a href="https://github.com/adham-abdalla">GitHub</a> · MIT License</p>
+</main>
+<footer>Built by Adham Abdalla · <a href="https://github.com/adham-abdalla">GitHub</a> · <a href="https://www.linkedin.com/in/adham-abdalla-4417aa338">LinkedIn</a></footer>
+</body></html>
